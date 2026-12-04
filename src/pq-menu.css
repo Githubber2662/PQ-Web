@@ -1,0 +1,191 @@
+/* Menu shell refinements based on PlatinumQuest's menu composition and MBHaxe's mobile-safe UI. */
+:root {
+  --pq-menu-gold: #f1c75b;
+  --pq-menu-blue: #7acdeb;
+  --pq-menu-ink: #071523;
+  --pq-menu-glass: rgba(5, 18, 31, 0.84);
+}
+
+html {
+  background: var(--pq-menu-ink);
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  overscroll-behavior-y: contain;
+}
+
+.app-shell {
+  min-height: 100svh;
+  padding-top: max(24px, env(safe-area-inset-top)) !important;
+  padding-bottom: max(48px, env(safe-area-inset-bottom)) !important;
+}
+
+/* Large circular menu flourishes echo the game's original main-menu framing. */
+.app-shell::before {
+  width: min(72vw, 880px);
+  height: min(72vw, 880px);
+  top: -34vw;
+  left: -34vw;
+  border: 2px solid rgba(115, 199, 233, 0.11);
+  box-shadow:
+    0 0 0 18px rgba(115, 199, 233, 0.035),
+    0 0 0 46px rgba(115, 199, 233, 0.025),
+    0 0 0 82px rgba(115, 199, 233, 0.018);
+}
+
+.app-shell::after {
+  width: min(38vw, 500px);
+  height: min(38vw, 500px);
+  right: -14vw;
+  bottom: -24vw;
+  border: 1px solid rgba(115, 199, 233, 0.12);
+  box-shadow: 0 0 0 20px rgba(115, 199, 233, 0.025), 0 0 0 48px rgba(115, 199, 233, 0.018);
+}
+
+.topbar {
+  max-width: 1440px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.topbar h1 {
+  text-transform: uppercase;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35), 0 0 30px rgba(122, 205, 235, 0.25) !important;
+}
+
+.hero {
+  min-height: clamp(250px, 30vw, 370px);
+  align-items: flex-end !important;
+  border-top: 2px solid rgba(122, 205, 235, 0.42) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.34), inset 0 1px rgba(255,255,255,.08) !important;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(4, 17, 29, .45), transparent 68%),
+    linear-gradient(0deg, rgba(4, 17, 29, .52), transparent 60%);
+}
+
+.hero::after {
+  color: rgba(122, 205, 235, 0.08) !important;
+  text-shadow: 0 0 80px rgba(122, 205, 235, 0.14);
+}
+
+.hero > div:first-child {
+  max-width: min(760px, 72%);
+}
+
+.hero-actions {
+  display: grid !important;
+  min-width: 190px;
+  gap: 10px !important;
+  align-self: flex-end;
+}
+
+.hero-actions button {
+  justify-content: flex-start;
+  min-height: 54px;
+  padding-left: 24px !important;
+  text-align: left;
+  font-size: 1rem !important;
+}
+
+button,
+a.brand-link {
+  min-height: 48px;
+  touch-action: manipulation;
+}
+
+button:active {
+  transform: translateY(1px) scale(0.99);
+  filter: brightness(0.96);
+}
+
+.toolbar {
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2), inset 0 1px rgba(255,255,255,.04) !important;
+}
+
+.featured-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+}
+
+.level-card.featured {
+  min-height: 150px;
+  align-items: center;
+  background-image: linear-gradient(135deg, rgba(115, 199, 233, 0.07), transparent 55%) !important;
+}
+
+.demo,
+.mission-pack,
+.upload-panel,
+.detail,
+.auth {
+  border-top: 1px solid rgba(122, 205, 235, 0.28) !important;
+}
+
+.game-canvas {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media (max-width: 760px) {
+  .app-shell {
+    padding-left: max(14px, env(safe-area-inset-left)) !important;
+    padding-right: max(14px, env(safe-area-inset-right)) !important;
+  }
+
+  .hero {
+    min-height: 0;
+    align-items: stretch !important;
+    flex-direction: column;
+  }
+
+  .hero > div:first-child {
+    max-width: 100%;
+  }
+
+  .hero-actions {
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-width: 0;
+    margin-top: 8px;
+  }
+
+  .hero-actions button {
+    min-height: 50px;
+    padding: 10px 12px !important;
+    text-align: center;
+  }
+
+  .hud-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .hero-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .level-card.featured {
+    grid-template-columns: 64px minmax(0, 1fr) !important;
+    gap: 12px !important;
+  }
+
+  .thumb {
+    width: 64px !important;
+    height: 64px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
