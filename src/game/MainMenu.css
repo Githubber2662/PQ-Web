@@ -1,0 +1,155 @@
+/* PQ-inspired title screen and TorqueScript mission library. */
+.pq-menu {
+  --menu-ink: #061423;
+  --menu-blue: #0d2b45;
+  --menu-cyan: #7ed9f3;
+  --menu-gold: #f5ca68;
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  overflow: auto;
+  padding: clamp(20px, 5vw, 72px);
+  color: #f4f7fb;
+  background:
+    radial-gradient(ellipse at 82% 15%, rgba(35, 101, 142, .46), transparent 34%),
+    radial-gradient(ellipse at 12% 82%, rgba(12, 57, 84, .48), transparent 40%),
+    linear-gradient(125deg, #061321, #10324e 52%, #071522);
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+}
+
+.pq-menu[hidden],
+.pq-menu__options[hidden] { display: none !important; }
+.pq-menu *, .pq-menu *::before, .pq-menu *::after { box-sizing: border-box; }
+.pq-menu__masthead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  max-width: 1440px;
+  margin: 0 auto clamp(28px, 5vh, 58px);
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(189, 225, 246, .24);
+}
+.pq-menu__eyebrow {
+  margin: 0 0 10px;
+  color: var(--menu-gold);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+}
+.pq-menu__title {
+  margin: 0;
+  color: #f7fbff;
+  font: italic 900 clamp(3rem, 8vw, 7rem)/.87 Impact, "Arial Narrow", sans-serif;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+  text-shadow: 0 5px 0 rgba(0,0,0,.26), 0 0 36px rgba(126,217,243,.22);
+}
+.pq-menu__version {
+  padding: 9px 13px;
+  border: 1px solid rgba(126,217,243,.38);
+  background: rgba(3,15,27,.56);
+  color: #bceeff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .18em;
+}
+.pq-menu__layout {
+  display: grid;
+  grid-template-columns: minmax(260px, .75fr) minmax(0, 1.4fr);
+  gap: clamp(20px, 4vw, 58px);
+  max-width: 1440px;
+  margin: 0 auto;
+  align-items: start;
+}
+.pq-menu__navigation,
+.pq-menu__preview {
+  border: 1px solid rgba(189,225,246,.2);
+  background: linear-gradient(145deg, rgba(13,35,55,.94), rgba(6,19,33,.93));
+  box-shadow: 0 18px 48px rgba(0,0,0,.3), inset 0 1px rgba(255,255,255,.06);
+}
+.pq-menu__navigation { padding: clamp(16px, 2.4vw, 28px); }
+.pq-menu__actions { display: grid; gap: 12px; }
+.pq-menu__button {
+  min-height: 60px;
+  padding: 14px 20px;
+  border: 1px solid rgba(255,255,255,.34);
+  border-radius: 4px;
+  cursor: pointer;
+  font: 900 clamp(1rem, 2vw, 1.45rem)/1 "Trebuchet MS", sans-serif;
+  letter-spacing: .12em;
+  text-align: left;
+  text-transform: uppercase;
+  transition: filter 140ms ease, transform 140ms ease, border-color 140ms ease;
+}
+.pq-menu__button:hover { filter: brightness(1.13); transform: translateX(3px); }
+.pq-menu__button:focus-visible { outline: 2px solid var(--menu-gold); outline-offset: 3px; }
+.pq-menu__button--primary {
+  min-height: 76px;
+  border-color: rgba(255,255,255,.58);
+  background: linear-gradient(180deg, #ffe08a, #dcae48);
+  color: #182637;
+  font-size: clamp(1.35rem, 2.6vw, 2rem);
+}
+.pq-menu__button--secondary {
+  border-color: rgba(131,204,232,.4);
+  background: linear-gradient(180deg, rgba(38,90,119,.96), rgba(13,47,70,.98));
+  color: #f4f7fb;
+}
+.pq-menu__preview { position: relative; overflow: hidden; min-height: 370px; padding: clamp(22px, 4vw, 48px); }
+.pq-menu__preview::after {
+  content: "PQ";
+  position: absolute;
+  z-index: 0;
+  top: 20px;
+  right: 24px;
+  color: rgba(126,217,243,.07);
+  font: italic 900 clamp(8rem, 24vw, 18rem)/.8 Impact, sans-serif;
+  pointer-events: none;
+}
+.pq-menu__preview > * { position: relative; z-index: 1; }
+.pq-menu__preview-title,
+.pq-menu__section-title {
+  margin: 0;
+  color: #f4f7fb;
+  font: italic 800 clamp(1.7rem, 4vw, 3.2rem)/1 Impact, "Arial Narrow", sans-serif;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.pq-menu__preview-copy { max-width: 660px; margin: 14px 0 22px; color: rgba(231,241,247,.8); line-height: 1.65; }
+.pq-menu__stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+.pq-menu__stat { display: grid; gap: 8px; padding: 12px; border: 1px solid rgba(189,225,246,.18); background: rgba(3,16,28,.62); }
+.pq-menu__stat-label { color: var(--menu-gold); font-size: 9px; font-weight: 900; letter-spacing: .15em; }
+.pq-menu__stat strong { font-size: .9rem; }
+.pq-menu__missions { margin-top: 30px; }
+.pq-menu__section-title { font-size: 1.3rem; }
+.pq-menu__mission-list { display: grid; gap: 10px; margin-top: 12px; }
+.pq-menu__mission-card { padding: 14px; border: 1px solid rgba(189,225,246,.17); background: rgba(3,16,28,.58); }
+.pq-menu__mission-title-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.pq-menu__mission-title-row h3 { margin: 0; color: #fff; font: italic 700 1.2rem Impact, "Arial Narrow", sans-serif; letter-spacing: .03em; text-transform: uppercase; }
+.pq-menu__file-type { padding: 4px 7px; border: 1px solid rgba(126,217,243,.34); color: #bceeff; font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.pq-menu__mission-description { margin: 8px 0; color: rgba(231,241,247,.82); line-height: 1.5; }
+.pq-menu__mission-meta, .pq-menu__safety-note, .pq-menu__empty { margin: 6px 0 0; color: rgba(189,225,246,.7); font-size: .8rem; line-height: 1.5; overflow-wrap: anywhere; }
+.pq-menu__safety-note { color: #f5d992; }
+.pq-menu__options { display: grid; gap: 14px; margin-top: 18px; padding-top: 18px; border-top: 1px solid rgba(189,225,246,.2); }
+.pq-menu__toggle { display: flex; align-items: center; gap: 10px; color: rgba(231,241,247,.86); cursor: pointer; }
+.pq-menu__toggle input { accent-color: #e8c15e; width: 18px; height: 18px; }
+.pq-menu__status { max-width: 1440px; min-height: 1.3em; margin: 16px auto 0; color: #ffe294; font-size: .88rem; }
+.pq-menu__file-input { display: none; }
+.pq-menu__footer { max-width: 1440px; margin: 28px auto 0; color: rgba(189,225,246,.55); font-size: .75rem; letter-spacing: .04em; }
+.pq-menu__return { margin-right: 10px; }
+
+@media (max-width: 760px) {
+  .pq-menu { padding: 20px 14px 32px; }
+  .pq-menu__masthead { align-items: flex-start; }
+  .pq-menu__version { margin-top: 9px; }
+  .pq-menu__layout { grid-template-columns: 1fr; }
+  .pq-menu__navigation { order: 0; }
+  .pq-menu__preview { order: 1; min-height: 0; }
+  .pq-menu__stats { grid-template-columns: 1fr; }
+  .pq-menu__button { min-height: 54px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pq-menu__button { transition: none; }
+}
