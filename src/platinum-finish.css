@@ -1,0 +1,215 @@
+/* Additional PQ-inspired finish: crisp steel-blue panels, gold highlights, and a polished game-stage frame. */
+:root {
+  --pq-steel: #173c59;
+  --pq-steel-light: #2a6284;
+  --pq-gold-bright: #ffe294;
+  --pq-cyan: #83ddf4;
+  --pq-glass: rgba(4, 17, 30, .78);
+}
+
+::selection {
+  background: rgba(245, 202, 104, .38);
+  color: #fff;
+}
+
+.app-shell {
+  background-image:
+    radial-gradient(ellipse at 50% -20%, rgba(86, 165, 203, .18), transparent 46%),
+    radial-gradient(ellipse at 5% 55%, rgba(20, 85, 125, .17), transparent 38%),
+    radial-gradient(ellipse at 95% 35%, rgba(20, 85, 125, .14), transparent 36%),
+    linear-gradient(135deg, #071321 0%, #102b45 48%, #071522 100%) !important;
+}
+
+.topbar {
+  border-bottom-color: rgba(131, 221, 244, .28) !important;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .35);
+}
+
+.topbar h1 {
+  background: linear-gradient(180deg, #fff 20%, #cbd9e3 60%, #8ba9bc 100%);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 5px 0 rgba(0, 0, 0, .23));
+}
+
+.brand-link {
+  position: relative;
+  overflow: hidden;
+}
+
+.brand-link::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--pq-gold);
+}
+
+.panel,
+.level-card,
+.pack-card,
+.stats-box,
+.hud-item {
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .25), inset 0 1px rgba(255, 255, 255, .055) !important;
+}
+
+.hero {
+  border-top: 2px solid rgba(131, 221, 244, .58) !important;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .32), inset 0 1px rgba(255, 255, 255, .08) !important;
+}
+
+.hero::before {
+  content: "PLATINUM QUEST";
+  position: absolute;
+  right: 24px;
+  bottom: 18px;
+  color: rgba(222, 239, 248, .45);
+  font: 800 10px/1 "Trebuchet MS", sans-serif;
+  letter-spacing: .24em;
+  pointer-events: none;
+}
+
+.hero::after {
+  -webkit-text-stroke: 1px rgba(131, 221, 244, .12);
+  text-shadow: 0 10px 38px rgba(61, 160, 207, .1);
+}
+
+button,
+.brand-link {
+  transition: transform 150ms ease, filter 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+button:active {
+  transform: translateY(1px) scale(.98);
+  filter: brightness(.96);
+}
+
+button.secondary:hover,
+.brand-link:hover {
+  border-color: rgba(255, 226, 148, .72) !important;
+  filter: brightness(1.12);
+}
+
+input,
+select {
+  min-height: 46px;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, .24);
+}
+
+input::placeholder {
+  color: rgba(213, 230, 239, .48);
+}
+
+.pack-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.pack-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, var(--pq-gold), var(--pq-cyan), transparent 86%);
+  opacity: .8;
+}
+
+.level-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.level-card::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(131, 221, 244, .55), transparent);
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.level-card:hover::after {
+  opacity: 1;
+}
+
+.badge {
+  padding: 6px 10px !important;
+  font-size: 10px !important;
+  letter-spacing: .1em !important;
+}
+
+.game-canvas {
+  position: relative;
+  background-color: #9ed5ed !important;
+  image-rendering: auto;
+  touch-action: none;
+}
+
+.demo-header {
+  align-items: center !important;
+}
+
+.demo-header > div:first-child::after {
+  content: "MARBLE BLAST • WEB DEMO";
+  display: block;
+  margin-top: 8px;
+  color: rgba(131, 221, 244, .72);
+  font: 700 9px/1.2 "Trebuchet MS", sans-serif;
+  letter-spacing: .2em;
+}
+
+.hud-item {
+  border-top-color: rgba(131, 221, 244, .32) !important;
+}
+
+.hud-item.accent {
+  border-top-color: var(--pq-gold) !important;
+}
+
+.tag {
+  padding: 6px 9px !important;
+  font-size: 10px !important;
+  letter-spacing: .06em;
+}
+
+.detail-actions {
+  padding-top: 14px;
+  border-top: 1px solid var(--pq-line);
+}
+
+.auth-form input:focus,
+.toolbar input:focus,
+.toolbar select:focus {
+  border-color: rgba(255, 226, 148, .75) !important;
+  box-shadow: 0 0 0 3px rgba(245, 202, 104, .12), inset 0 2px 6px rgba(0, 0, 0, .2);
+}
+
+@media (max-width: 760px) {
+  .hero::before {
+    right: 16px;
+    bottom: 12px;
+    font-size: 8px;
+  }
+
+  .demo-header > div:first-child::after {
+    letter-spacing: .13em;
+  }
+
+  .level-card.featured {
+    grid-template-columns: 64px minmax(0, 1fr) !important;
+  }
+
+  .level-card.featured .thumb {
+    width: 64px;
+    height: 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .level-card::after,
+  button,
+  .brand-link {
+    transition: none !important;
+  }
+}
