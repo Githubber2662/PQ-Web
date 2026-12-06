@@ -1,4 +1,4 @@
-import { parseTorqueMission, readImportedMissions, saveImportedMission, type TorqueMissionSummary } from './TorqueMission';
+import { convertTorqueMission, readImportedMissions, saveImportedMission, type TorqueMissionDocument, type TorqueMissionSummary } from './TorqueMission';
 
 const create = <K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string) => {
   const element = document.createElement(tag);
@@ -14,8 +14,7 @@ export function installMainMenu(appRoot: HTMLElement): () => void {
   const masthead = create('header', 'pq-menu__masthead');
   const brand = create('div', 'pq-menu__brand');
   brand.append(create('p', 'pq-menu__eyebrow', 'Marble Blast Platinum'), create('h1', 'pq-menu__title', 'PlatinumQuest'));
-  const version = create('span', 'pq-menu__version', 'WEB EDITION');
-  masthead.append(brand, version);
+  masthead.append(brand, create('span', 'pq-menu__version', 'WEB EDITION'));
 
   const layout = create('div', 'pq-menu__layout');
   const navigation = create('nav', 'pq-menu__navigation');
@@ -25,13 +24,9 @@ export function installMainMenu(appRoot: HTMLElement): () => void {
 
   const previewEyebrow = create('p', 'pq-menu__eyebrow', 'Welcome, Marble');
   const previewTitle = create('h2', 'pq-menu__preview-title', 'Choose your next run');
-  const previewCopy = create('p', 'pq-menu__preview-copy', 'Explore the mission catalog, inspect TorqueScript mission files, or jump into the PQ-Web game demo.');
+  const previewCopy = create('p', 'pq-menu__preview-copy', 'Browse the local mission list, inspect TorqueScript files, or open the PQ-Web game demo.');
   const previewStats = create('div', 'pq-menu__stats');
-  previewStats.append(
-    stat('MISSIONS', 'Mission browser'),
-    stat('CONTROLS', 'Keyboard + touch'),
-    stat('FORMAT', 'TorqueScript import')
-  );
+  previewStats.append(stat('MISSIONS', 'Mission browser'), stat('CONTROLS', 'Keyboard + touch'), stat('FORMAT', 'TorqueScript import'));
   preview.append(previewEyebrow, previewTitle, previewCopy, previewStats);
 
   const fileInput = create('input', 'pq-menu__file-input');
@@ -39,38 +34,28 @@ export function installMainMenu(appRoot: HTMLElement): () => void {
   fileInput.accept = '.cs,.mis,.mcs,text/plain';
   fileInput.multiple = true;
   fileInput.setAttribute('aria-label', 'Import TorqueScript mission files');
-
   const status = create('p', 'pq-menu__status');
   status.setAttribute('role', 'status');
   status.setAttribute('aria-live', 'polite');
 
-  const actions: Array<{ label: string; kind: string; action: () => void }> = [
-    { label: 'Play', kind: 'primary', action: () => enterGame() },
-    { label: 'Mission Files', kind: 'secondary', action: () => fileInput.click() },
-    { label: 'Options', kind: 'secondary', action: () => openOptions() },
-    { label: 'Web Catalog', kind: 'secondary', action: () => enterGame() }
-  ];
-
-  const showMenu = () => {
-    appRoot.style.display = 'none';
-    menu.hidden = false;
-    renderImportedMissions();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const actionList = create('div', 'pq-menu__actions');
+  const addAction = (label: string, kind: string, action: () => void) => {
+    const button = create('button', `pq-menu__button pq-menu__button--${kind}`, label);
+    button.type = 'button';
+    button.addEventListener('click', action);
+    actionList.append(button);
+    return button;
   };
 
-  function enterGame() {
+  const enterGame = () => {
     menu.hidden = true;
     appRoot.style.display = '';
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  const actionList = create('div', 'pq-menu__actions');
-  for (const item of actions) {
-    const button = create('button', `pq-menu__button pq-menu__button--${item.kind}`, item.label);
-    button.type = 'button';
-    button.addEventListener('click', item.action);
-    actionList.append(button);
-  }
+  };
+  addAction('Play', 'primary', enterGame);
+  addAction('Mission Files', 'secondary', () => fileInput.click());
+  const optionsButton = addAction('Options', 'secondary', () => { options.hidden = !options.hidden; });
+  addAction('Web Catalog', 'secondary', enterGame);
   navigation.append(actionList);
 
   const options = create('section', 'pq-menu__options');
@@ -82,66 +67,92 @@ export function installMainMenu(appRoot: HTMLElement): () => void {
   touchToggle.checked = localStorage.getItem('pq-touch-controls') !== 'off';
   touchToggle.addEventListener('change', () => {
     localStorage.setItem('pq-touch-controls', touchToggle.checked ? 'on' : 'off');
-    status.textContent = 'Touch control preference saved.';
+    status.textContent = 'Touch control preference saved. Reload to apply.';
   });
   touchLabel.append(touchToggle, create('span', '', 'Enable on-screen touch controls'));
   options.append(touchLabel);
-  const returnButton = create('button', 'pq-menu__button pq-menu__button--secondary', 'Back to menu');
-  returnButton.type = 'button';
-  returnButton.addEventListener('click', () => { options.hidden = true; });
-  options.append(returnButton);
   navigation.append(options);
 
-  const optionsButton = actionList.querySelector<HTMLButtonElement>('.pq-menu__button:nth-child(3)');
-  optionsButton?.addEventListener('click', () => {
-    options.hidden = false;
-    status.textContent = '';
-  });
-
   const missionSection = create('section', 'pq-menu__missions');
-  missionSection.append(create('h2', 'pq-menu__section-title', 'Imported TorqueScript missions'));
+  missionSection.append(create('h2', 'pq-menu__section-title', 'Mission & script files'));
   const missionList = create('div', 'pq-menu__mission-list');
   missionSection.append(missionList);
+  preview.append(missionSection);
 
-  const renderImportedMissions = () => {
-    missionList.replaceChildren();
-    const missions = readImportedMissions();
-    if (!missions.length) {
-      missionList.append(create('p', 'pq-menu__empty', 'No files imported yet. Add .mis, .mcs, or .cs files to inspect mission metadata.'));
-      return;
-    }
-    missions.forEach((mission) => missionList.append(renderMission(mission)));
+  const downloadConversion = (fileName: string, documentData: TorqueMissionDocument) => {
+    const blob = new Blob([JSON.stringify(documentData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = create('a');
+    link.href = url;
+    link.download = `${fileName.replace(/\.(mis|mcs|cs)$/i, '')}.pq-web.json`;
+    link.click();
+    URL.revokeObjectURL(url);
   };
 
   const renderMission = (mission: TorqueMissionSummary) => {
     const card = create('article', 'pq-menu__mission-card');
     const titleRow = create('div', 'pq-menu__mission-title-row');
     titleRow.append(create('h3', '', mission.name), create('span', 'pq-menu__file-type', mission.format));
-    const details = create('p', 'pq-menu__mission-description', mission.description);
-    const metadata = create('p', 'pq-menu__mission-meta', `${mission.category} · ${mission.fileName} · ${mission.objectCount} Torque objects`);
-    const facts = create('p', 'pq-menu__mission-meta', `Author: ${mission.author} · Music: ${mission.music} · Level: ${mission.level} · Gems: ${mission.gems}`);
-    card.append(titleRow, details, metadata, facts);
+    card.append(
+      titleRow,
+      create('p', 'pq-menu__mission-description', mission.description),
+      create('p', 'pq-menu__mission-meta', `${mission.category} · ${mission.fileName} · ${mission.objectCount} Torque objects`),
+      create('p', 'pq-menu__mission-meta', `Author: ${mission.author} · Music: ${mission.music} · Level: ${mission.level} · Gems: ${mission.gems}`)
+    );
     if (mission.format === 'mission script' || mission.format === 'script') {
       card.append(create('p', 'pq-menu__safety-note', mission.hasMissionLoader
-        ? 'Mission loader found. Scripts are parsed as data only and are never executed in the browser.'
-        : 'Imported for metadata inspection only; TorqueScript is not executed.'));
+        ? 'Mission loader found. Only supported declarations are converted; scripts are never executed.'
+        : 'Imported for metadata conversion only; TorqueScript is not executed.'));
     }
+    const convertButton = create('button', 'pq-menu__convert', 'Download converted JSON');
+    convertButton.type = 'button';
+    convertButton.addEventListener('click', () => {
+      const source = importedSources.get(mission.id);
+      if (!source) {
+        status.textContent = 'Re-import this file to download its converted JSON.';
+        fileInput.click();
+        return;
+      }
+      try {
+        downloadConversion(mission.fileName, convertTorqueMission(mission.fileName, source));
+        status.textContent = `${mission.name} converted to a PQ-Web JSON document.`;
+      } catch (error) {
+        status.textContent = error instanceof Error ? error.message : 'Conversion failed.';
+      }
+    });
+    card.append(convertButton);
     return card;
   };
 
+  const importedSources = new Map<string, string>();
+  const renderImportedMissions = () => {
+    missionList.replaceChildren();
+    const missions = readImportedMissions();
+    if (!missions.length) {
+      missionList.append(create('p', 'pq-menu__empty', 'No files imported. Select .mis, .mcs, or .cs TorqueScript files to convert their supported mission data.'));
+      return;
+    }
+    missions.forEach((mission) => missionList.append(renderMission(mission)));
+  };
+
   const onFiles = async () => {
-    const files = Array.from(fileInput.files ?? []);
-    for (const file of files) {
+    for (const file of Array.from(fileInput.files ?? [])) {
       try {
         if (file.size > 2_000_000) throw new Error(`${file.name}: file exceeds 2 MB.`);
-        const summary = parseTorqueMission(file.name, await file.text());
-        saveImportedMission(summary);
-        previewEyebrow.textContent = `${summary.format} imported`;
-        previewTitle.textContent = summary.name;
-        previewCopy.textContent = summary.description;
-        status.textContent = `${file.name} added to the local mission list.`;
+        const source = await file.text();
+        const converted = convertTorqueMission(file.name, source);
+        saveImportedMission(converted.metadata);
+        importedSources.set(converted.metadata.id, source);
+        previewEyebrow.textContent = `${converted.metadata.format} converted`;
+        previewTitle.textContent = converted.metadata.name;
+        previewCopy.textContent = converted.metadata.description;
+        const skipped = converted.conversion.unsupported.length
+          ? ` Unsupported: ${converted.conversion.unsupported.join(', ')}.`
+          : '';
+        status.textContent = `${file.name}: converted ${converted.objects.length} declarations to safe JSON.${skipped}`;
+        downloadConversion(file.name, converted);
       } catch (error) {
-        status.textContent = error instanceof Error ? error.message : 'Could not inspect that file.';
+        status.textContent = error instanceof Error ? error.message : 'Could not convert that file.';
       }
     }
     renderImportedMissions();
@@ -149,19 +160,24 @@ export function installMainMenu(appRoot: HTMLElement): () => void {
   };
   fileInput.addEventListener('change', onFiles);
 
-  const footer = create('footer', 'pq-menu__footer', 'PQ-Web · A browser-based project inspired by the PlatinumQuest experience');
+  const footer = create('footer', 'pq-menu__footer', 'PQ-Web · TorqueScript is converted as data only, never executed');
   menu.append(masthead, layout, status, fileInput, footer);
   layout.append(navigation, preview);
-  preview.append(missionSection);
   document.body.append(menu);
 
   const backButton = create('button', 'pq-menu__return', 'Main Menu');
   backButton.type = 'button';
-  backButton.addEventListener('click', showMenu);
+  backButton.addEventListener('click', () => {
+    appRoot.style.display = 'none';
+    options.hidden = true;
+    menu.hidden = false;
+    renderImportedMissions();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
   appRoot.querySelector('.header-actions')?.prepend(backButton);
 
   renderImportedMissions();
-  showMenu();
+  appRoot.style.display = 'none';
 
   return () => {
     fileInput.removeEventListener('change', onFiles);
@@ -172,11 +188,13 @@ export function installMainMenu(appRoot: HTMLElement): () => void {
 }
 
 function stat(label: string, value: string): HTMLElement {
-  const item = create('div', 'pq-menu__stat');
-  item.append(create('span', 'pq-menu__stat-label', label), create('strong', '', value));
+  const item = document.createElement('div');
+  item.className = 'pq-menu__stat';
+  const labelElement = document.createElement('span');
+  labelElement.className = 'pq-menu__stat-label';
+  labelElement.textContent = label;
+  const valueElement = document.createElement('strong');
+  valueElement.textContent = value;
+  item.append(labelElement, valueElement);
   return item;
-}
-
-function openOptions(): void {
-  // The actual menu button listener reveals the options panel.
 }
